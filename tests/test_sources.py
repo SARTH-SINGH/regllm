@@ -367,6 +367,13 @@ def test_missing_directory(tmp_path):
         list(LocalTextAdapter(tmp_path / "nope").provisions())
 
 
+def test_file_path_instead_of_directory(tmp_path):
+    file_path = tmp_path / "single.md"
+    file_path.write_text("hello", encoding="utf-8")
+    with pytest.raises(SourceError, match="expected a source directory, got a file"):
+        list(LocalTextAdapter(file_path).provisions())
+
+
 def test_numeric_front_matter_id_error_names_file_and_quoting(tmp_path):
     (tmp_path / "a.md").write_text(FRONT.format(pid="1.10", body="A firm shall file."))
     with pytest.raises(SourceError, match=r"a\.md: .*'provision_id'.* number 1\.1; .* quotes"):
