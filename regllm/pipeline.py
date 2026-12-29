@@ -172,6 +172,7 @@ def load_provisions(adapters: Iterable[SourceAdapter]) -> list[Provision]:
     provisions: list[Provision] = []
     seen: set[str] = set()
     for adapter in adapters:
+        before = len(provisions)
         for prov in adapter.provisions():
             if prov.citation in seen:
                 raise SourceError(f"duplicate provision {prov.citation!r} across sources")
@@ -181,6 +182,13 @@ def load_provisions(adapters: Iterable[SourceAdapter]) -> list[Provision]:
                 )
             seen.add(prov.citation)
             provisions.append(prov)
+        if len(provisions) == before:
+            label = str(getattr(adapter, "root", adapter.name))
+            warnings.warn(
+                f"source {label} yielded no readable provisions",
+                UserWarning,
+                stacklevel=2,
+            )
     return provisions
 
 
